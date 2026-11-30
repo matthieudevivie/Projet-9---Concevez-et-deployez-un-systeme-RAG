@@ -78,6 +78,7 @@ class AssistantRAG:
             "reponse": reponse,
             "sources": [source(n, documents[n - 1]) for n in numeros_cites(reponse, len(documents))],
             "contextes": extraits,  # tout ce que le LLM a lu : l'évaluation (étape 5) en aura besoin
+            "uids": [d.metadata["uid"] for d in documents],  # quels événements il a lus : notre recall exact
             "distances": [round(d.metadata["distance"], 3) for d in documents],
             "jetons": {"entree": jetons.get("input_tokens"), "sortie": jetons.get("output_tokens")},
             "durees_s": {"recherche": round(milieu - debut, 3), "generation": round(fin - milieu, 3)},
