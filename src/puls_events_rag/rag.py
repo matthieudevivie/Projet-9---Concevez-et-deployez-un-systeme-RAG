@@ -30,7 +30,6 @@ def rechercher(index: FAISS, question: str, date_ref: date, k: int = NB_EVENEMEN
 
     tous = index.index.ntotal  # tout l'index est examiné : le même résultat qu'un pré-filtre, sans réglage à justifier
     resultats = index.similarity_search_with_score(question, k=tous, fetch_k=tous, filter=pas_termine)
-    
     retenus = {}
     for doc, distance in resultats:  # du plus proche au plus lointain
         uid = doc.metadata["uid"]
