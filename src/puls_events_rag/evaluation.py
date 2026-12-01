@@ -24,7 +24,18 @@ def mesurer(question: dict, resultat: dict) -> dict:
     if attendus:  # pas de sens pour les questions sans réponse
         mesures["trouve"] = bool(attendus & set(resultat["uids"]))
         mesures["cite"] = bool(attendus & cites)
+        mesures["precision"] = precision_moyenne([uid in attendus for uid in resultat["uids"]])
     return mesures
+
+
+def precision_moyenne(verdicts: list[bool]) -> float:
+    """La précision moyenne de Ragas (notion 1), mais avec des verdicts exacts : l'extrait est-il un événement attendu ?"""
+    utiles, somme = 0, 0.0
+    for rang, utile in enumerate(verdicts, start=1):
+        if utile:
+            utiles += 1
+            somme += utiles / rang  # la précision du haut de la liste, jusqu'à cet extrait utile
+    return round(somme / utiles, 2) if utiles else 0.0
 
 
 def taux(valeurs: list[bool]) -> float | None:
@@ -39,6 +50,7 @@ def synthese(lignes: list[dict]) -> dict:
         par_type[type_] = {"n": len(m),
                            "trouve": taux([x["trouve"] for x in m if "trouve" in x]),
                            "cite": taux([x["cite"] for x in m if "cite" in x]),
+                           "precision": taux([x["precision"] for x in m if "precision" in x]),
                            "refus": taux([x["refus"] for x in m])}
     m = [ligne["mesures"] for ligne in lignes]
     jetons = [ligne["resultat"]["jetons"] for ligne in lignes]
