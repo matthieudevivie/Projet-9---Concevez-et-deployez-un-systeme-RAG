@@ -54,6 +54,7 @@ def test_repond_et_rend_les_sources_citees(index):
     r = AssistantRAG(index, llm, AUJOURD_HUI, k=3).repondre(texte_de(index, "jazz"))
     assert r["reponse"] == "Je vous conseille l'exposition [2]."
     assert len(r["contextes"]) == 3 and r["contextes"][0].startswith("Concert de jazz à venir")
+    assert r["uids"][0] == "jazz" and len(set(r["uids"])) == 3
     assert r["distances"][0] == pytest.approx(0, abs=1e-6) and r["distances"] == sorted(r["distances"])
     assert [s["numero"] for s in r["sources"]] == [2]
     assert r["sources"][0]["uid"] in {"festival", "expo"} and r["sources"][0]["url"].startswith("https://")

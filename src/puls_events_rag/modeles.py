@@ -35,6 +35,7 @@ def creer_embeddings(textes_par_requete: int = 32) -> OpenAIEmbeddings:
         model_kwargs={"extra_body": {"provider": ROUTAGE}},
     )
 
+
 def creer_llm(max_tokens: int = 800) -> ChatOpenRouter:
     """Le LLM qui rédige les réponses, avec le même routage que les embeddings."""
     return ChatOpenRouter(

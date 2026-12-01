@@ -1,0 +1,176 @@
+{
+  "juge": "mistralai/mistral-large-2512",
+  "resultats": "2026-11-30_1625.jsonl",
+  "moyennes": {
+    "faithfulness": 0.773,
+    "answer_relevancy": 0.659,
+    "context_precision": 0.568,
+    "context_recall": 0.722
+  },
+  "par_type": {
+    "factuelle": {
+      "faithfulness": 0.75,
+      "answer_relevancy": 0.631,
+      "context_precision": 0.94,
+      "context_recall": 1.0
+    },
+    "recommandation": {
+      "faithfulness": 0.857,
+      "answer_relevancy": 0.716,
+      "context_precision": 0.341,
+      "context_recall": 0.667
+    },
+    "temporelle": {
+      "faithfulness": 0.667,
+      "answer_relevancy": 0.61,
+      "context_precision": 0.312,
+      "context_recall": 0.334
+    }
+  },
+  "notes": [
+    {
+      "id": "f01",
+      "type": "factuelle",
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.969,
+      "context_precision": 1.0,
+      "context_recall": 1.0
+    },
+    {
+      "id": "f02",
+      "type": "factuelle",
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.0,
+      "context_precision": 1.0,
+      "context_recall": 1.0
+    },
+    {
+      "id": "f03",
+      "type": "factuelle",
+      "faithfulness": 0.75,
+      "answer_relevancy": 0.689,
+      "context_precision": 1.0,
+      "context_recall": 1.0
+    },
+    {
+      "id": "f04",
+      "type": "factuelle",
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.891,
+      "context_precision": 1.0,
+      "context_recall": 1.0
+    },
+    {
+      "id": "f05",
+      "type": "factuelle",
+      "faithfulness": 0.0,
+      "answer_relevancy": 0.0,
+      "context_precision": 1.0,
+      "context_recall": 1.0
+    },
+    {
+      "id": "f06",
+      "type": "factuelle",
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.943,
+      "context_precision": 1.0,
+      "context_recall": 1.0
+    },
+    {
+      "id": "f07",
+      "type": "factuelle",
+      "faithfulness": 0.5,
+      "answer_relevancy": 0.925,
+      "context_precision": 0.583,
+      "context_recall": 1.0
+    },
+    {
+      "id": "r01",
+      "type": "recommandation",
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.826,
+      "context_precision": 0.0,
+      "context_recall": 0.5
+    },
+    {
+      "id": "r02",
+      "type": "recommandation",
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.86,
+      "context_precision": 1.0,
+      "context_recall": 0.667
+    },
+    {
+      "id": "r03",
+      "type": "recommandation",
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.915,
+      "context_precision": 0.0,
+      "context_recall": 0.667
+    },
+    {
+      "id": "r04",
+      "type": "recommandation",
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.852,
+      "context_precision": 0.25,
+      "context_recall": 0.5
+    },
+    {
+      "id": "r05",
+      "type": "recommandation",
+      "faithfulness": 0.0,
+      "answer_relevancy": 0.0,
+      "context_precision": 0.806,
+      "context_recall": 1.0
+    },
+    {
+      "id": "r06",
+      "type": "recommandation",
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.733,
+      "context_precision": 0.333,
+      "context_recall": 0.333
+    },
+    {
+      "id": "r07",
+      "type": "recommandation",
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.825,
+      "context_precision": 0.0,
+      "context_recall": 1.0
+    },
+    {
+      "id": "t01",
+      "type": "temporelle",
+      "faithfulness": 0.667,
+      "answer_relevancy": 0.801,
+      "context_precision": 0.0,
+      "context_recall": 0.0
+    },
+    {
+      "id": "t02",
+      "type": "temporelle",
+      "faithfulness": 0.5,
+      "answer_relevancy": 0.76,
+      "context_precision": 0.5,
+      "context_recall": 0.667
+    },
+    {
+      "id": "t03",
+      "type": "temporelle",
+      "faithfulness": 0.5,
+      "answer_relevancy": 0.0,
+      "context_precision": 0.0,
+      "context_recall": 0.0
+    },
+    {
+      "id": "t04",
+      "type": "temporelle",
+      "faithfulness": 1.0,
+      "answer_relevancy": 0.878,
+      "context_precision": 0.75,
+      "context_recall": 0.667
+    }
+  ]
+}

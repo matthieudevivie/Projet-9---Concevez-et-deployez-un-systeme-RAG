@@ -30,7 +30,6 @@ def rechercher(index: FAISS, question: str, date_ref: date, k: int = NB_EVENEMEN
 
     tous = index.index.ntotal  # tout l'index est examiné : le même résultat qu'un pré-filtre, sans réglage à justifier
     resultats = index.similarity_search_with_score(question, k=tous, fetch_k=tous, filter=pas_termine)
-    
     retenus = {}
     for doc, distance in resultats:  # du plus proche au plus lointain
         uid = doc.metadata["uid"]
@@ -79,6 +78,7 @@ class AssistantRAG:
             "reponse": reponse,
             "sources": [source(n, documents[n - 1]) for n in numeros_cites(reponse, len(documents))],
             "contextes": extraits,  # tout ce que le LLM a lu : l'évaluation (étape 5) en aura besoin
+            "uids": [d.metadata["uid"] for d in documents],  # quels événements il a lus : notre recall exact
             "distances": [round(d.metadata["distance"], 3) for d in documents],
             "jetons": {"entree": jetons.get("input_tokens"), "sortie": jetons.get("output_tokens")},
             "durees_s": {"recherche": round(milieu - debut, 3), "generation": round(fin - milieu, 3)},
