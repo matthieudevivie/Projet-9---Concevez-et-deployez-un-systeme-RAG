@@ -1,5 +1,10 @@
 """API REST du POC : expose le système RAG en HTTP."""
 
+import json
+from datetime import date
+
+from puls_events_rag.chemins import INDEX
+
 import httpx
 import openai
 from fastapi import FastAPI, HTTPException, Request
@@ -24,7 +29,10 @@ from puls_events_rag.rag import creer_assistant
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Au démarrage : charger l'index Faiss et créer l'assistant, une seule fois."""
+    if not (INDEX / "index.faiss").exists():
+        raise RuntimeError(f"Index Faiss absent de {INDEX} : lancez d'abord scripts/construire_index.py")
     app.state.assistant = creer_assistant()
+    app.state.infos = json.loads((INDEX / "infos.json").read_text(encoding="utf-8"))
     yield
 
 
@@ -62,10 +70,32 @@ class Reponse(BaseModel):
     sources: list[Source]
 
 
+class Metadonnees(BaseModel):
+    """Ce que /metadata renvoie : de quoi est faite la base de connaissances."""
+
+    evenements: int = Field(description="Nombre d'événements indexés")
+    chunks: int = Field(description="Nombre d'extraits vectorisés (un événement long en donne plusieurs)")
+    date_collecte: date = Field(description="Date de la collecte OpenAgenda")
+    index_construit_le: str
+    modele_embeddings: str
+    modele_llm: str
+    date_reference: date = Field(description="Seuls les événements non terminés à cette date sont proposés")
+
+
+class Sante(BaseModel):
+    """Ce que /health renvoie."""
+
+    statut: str
+    vecteurs: int = Field(description="Nombre de vecteurs de l'index Faiss chargé en mémoire")
+
+
 @app.get("/health")
-def health() -> dict:
-    """L'API répond-elle ?"""
-    return {"statut": "ok"}
+def health(request: Request) -> Sante:
+    """L'API répond-elle, et l'index Faiss est-il chargé et non vide ?"""
+    vecteurs = request.app.state.assistant.index.index.ntotal
+    if vecteurs == 0:
+        raise HTTPException(status_code=503, detail="Index Faiss vide")
+    return Sante(statut="ok", vecteurs=vecteurs)
 
 
 @app.post("/ask")
@@ -85,3 +115,19 @@ def ask(requete: Question, request: Request) -> Reponse:
         resultat["jetons"], resultat["durees_s"],
     )
     return resultat
+
+
+@app.get("/metadata")
+def metadata(request: Request) -> Metadonnees:
+    """Décrit la base de connaissances interrogée par /ask."""
+    infos = request.app.state.infos
+    assistant = request.app.state.assistant
+    return Metadonnees(
+        evenements=infos["evenements"],
+        chunks=infos["chunks"],
+        date_collecte=infos["date_ref_collecte"],
+        index_construit_le=infos["construit_le"],
+        modele_embeddings=infos["modele"],
+        modele_llm=assistant.generer.last.model_name,  # generer = PROMPT | llm : .last est le LLM
+        date_reference=assistant.date_ref,
+    )
