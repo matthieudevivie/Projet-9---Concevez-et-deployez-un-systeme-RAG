@@ -1,7 +1,21 @@
 """API REST du POC : expose le système RAG en HTTP."""
 
-from fastapi import FastAPI
-from pydantic import BaseModel, Field
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI, Request
+from pydantic import BaseModel, ConfigDict, Field
+
+from puls_events_rag.rag import creer_assistant
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """Au démarrage : charger l'index Faiss et créer l'assistant, une seule fois."""
+    app.state.assistant = creer_assistant()
+    yield
+
+
+app = FastAPI(title="Puls-Events RAG", lifespan=lifespan)
 
 
 class Question(BaseModel):
@@ -15,8 +29,6 @@ class Question(BaseModel):
         examples=["Je veux écouter un concert de jazz en décembre"],
     )
 
-app = FastAPI(title="Puls-Events RAG")
-
 
 @app.get("/health")
 def health() -> dict:
@@ -25,6 +37,6 @@ def health() -> dict:
 
 
 @app.post("/ask")
-def ask(requete: Question) -> dict:
+def ask(requete: Question, request: Request) -> dict:
     """Pose une question à l'assistant."""
-    return {"question": requete.question, "reponse": "(bientôt la vraie réponse)"}
+    return request.app.state.assistant.repondre(requete.question)
