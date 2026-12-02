@@ -1,29 +1,24 @@
 """API REST du POC : expose le système RAG en HTTP."""
 
 import json
+import logging
+from contextlib import asynccontextmanager
 from datetime import date
-
-from puls_events_rag.chemins import INDEX
 
 import httpx
 import openai
 from fastapi import FastAPI, HTTPException, Request
 from openrouter.errors import NoResponseError, OpenRouterError
+from pydantic import BaseModel, ConfigDict, Field
 
-# Les pannes des services dont on dépend (embeddings, LLM, réseau) : pas des bugs de notre code.
-ERREURS_FOURNISSEUR = (openai.OpenAIError, OpenRouterError, NoResponseError, httpx.HTTPError)
-
-import logging
+from puls_events_rag.chemins import INDEX
+from puls_events_rag.rag import creer_assistant
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s : %(message)s")
 logger = logging.getLogger(__name__)
 
-from contextlib import asynccontextmanager
-
-from fastapi import FastAPI, Request
-from pydantic import BaseModel, ConfigDict, Field
-
-from puls_events_rag.rag import creer_assistant
+# Les pannes des services dont on dépend (embeddings, LLM, réseau) : pas des bugs de notre code.
+ERREURS_FOURNISSEUR = (openai.OpenAIError, OpenRouterError, NoResponseError, httpx.HTTPError)
 
 
 @asynccontextmanager
