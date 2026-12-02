@@ -30,6 +30,25 @@ class Question(BaseModel):
     )
 
 
+class Source(BaseModel):
+    """Un événement cité dans la réponse."""
+
+    numero: int = Field(description="Le numéro cité dans la réponse : [1], [2]…")
+    uid: str
+    titre: str
+    lieu: str
+    horaires: str
+    url: str = Field(description="La page de l'événement sur OpenAgenda")
+
+
+class Reponse(BaseModel):
+    """Ce que /ask renvoie."""
+
+    question: str
+    reponse: str = Field(description="La réponse rédigée, appuyée sur les événements cités")
+    sources: list[Source]
+
+
 @app.get("/health")
 def health() -> dict:
     """L'API répond-elle ?"""
@@ -37,6 +56,6 @@ def health() -> dict:
 
 
 @app.post("/ask")
-def ask(requete: Question, request: Request) -> dict:
+def ask(requete: Question, request: Request) -> Reponse:
     """Pose une question à l'assistant."""
     return request.app.state.assistant.repondre(requete.question)
