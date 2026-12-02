@@ -145,7 +145,7 @@ def metadata(request: Request) -> Metadonnees:
         date_collecte=infos["date_ref_collecte"],
         index_construit_le=infos["construit_le"],
         modele_embeddings=infos["modele"],
-        modele_llm=assistant.generer.last.model_name,  # generer = PROMPT | llm : .last est le LLM
+        modele_llm=assistant.modele_llm,
         date_reference=assistant.date_ref,
     )
 
