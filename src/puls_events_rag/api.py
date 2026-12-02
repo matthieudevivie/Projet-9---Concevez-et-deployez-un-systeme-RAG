@@ -20,6 +20,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from puls_events_rag.chemins import INDEX, RACINE
 from puls_events_rag.rag import creer_assistant
+from puls_events_rag import pipeline
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s : %(message)s")
 logger = logging.getLogger(__name__)
@@ -151,13 +152,19 @@ def metadata(request: Request) -> Metadonnees:
 
 
 def reconstruire(collecter: bool) -> None:
-    """Tâche de fond : (re)collecte éventuelle, puis reconstruction de l'index. Libère le verrou à la fin."""
+    """Tâche de fond : (re)collecte éventuelle, réindexation, puis remplacement à chaud de l'assistant."""
     try:
         logger.info("reconstruction lancée (collecter=%s)", collecter)
-        time.sleep(10)  # simulation : le vrai travail arrive à l'étape suivante
-        logger.info("reconstruction terminée")
+        if collecter:
+            collecte = pipeline.collecter(date.today(), afficher=logger.info)
+            logger.info("collecte terminée : %s", collecte["bilan"])
+        infos = pipeline.indexer(pipeline.charger_evenements(), afficher=logger.info)
+        app.state.assistant = creer_assistant()  # recharge l'index qu'on vient d'écrire
+        app.state.infos = infos
+        logger.info("reconstruction terminée : %s événements, %s chunks en %s s",
+                    infos["evenements"], infos["chunks"], infos["duree_s"])
     except Exception:
-        logger.exception("échec de la reconstruction")
+        logger.exception("échec de la reconstruction : l'ancien index reste en service")
     finally:
         verrou_reconstruction.release()
 
