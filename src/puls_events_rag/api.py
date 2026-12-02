@@ -5,7 +5,6 @@ import logging
 import os
 import secrets
 import threading
-import time
 from contextlib import asynccontextmanager
 from datetime import date
 from typing import Annotated
@@ -18,9 +17,9 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from openrouter.errors import NoResponseError, OpenRouterError
 from pydantic import BaseModel, ConfigDict, Field
 
+from puls_events_rag import pipeline
 from puls_events_rag.chemins import INDEX, RACINE
 from puls_events_rag.rag import creer_assistant
-from puls_events_rag import pipeline
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s : %(message)s")
 logger = logging.getLogger(__name__)
