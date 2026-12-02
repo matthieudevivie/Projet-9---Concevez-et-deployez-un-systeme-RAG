@@ -1,5 +1,10 @@
 """API REST du POC : expose le système RAG en HTTP."""
 
+import logging
+
+logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s : %(message)s")
+logger = logging.getLogger(__name__)
+
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
@@ -58,4 +63,10 @@ def health() -> dict:
 @app.post("/ask")
 def ask(requete: Question, request: Request) -> Reponse:
     """Pose une question à l'assistant."""
-    return request.app.state.assistant.repondre(requete.question)
+    resultat = request.app.state.assistant.repondre(requete.question)
+    logger.info(
+        "question=%r uids=%s distances=%s jetons=%s durees_s=%s",
+        resultat["question"], resultat["uids"], resultat["distances"],
+        resultat["jetons"], resultat["durees_s"],
+    )
+    return resultat
