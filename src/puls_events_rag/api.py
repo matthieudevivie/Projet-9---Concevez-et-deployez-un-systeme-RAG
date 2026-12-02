@@ -1,5 +1,13 @@
 """API REST du POC : expose le système RAG en HTTP."""
 
+import httpx
+import openai
+from fastapi import FastAPI, HTTPException, Request
+from openrouter.errors import NoResponseError, OpenRouterError
+
+# Les pannes des services dont on dépend (embeddings, LLM, réseau) : pas des bugs de notre code.
+ERREURS_FOURNISSEUR = (openai.OpenAIError, OpenRouterError, NoResponseError, httpx.HTTPError)
+
 import logging
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s : %(message)s")
@@ -63,7 +71,14 @@ def health() -> dict:
 @app.post("/ask")
 def ask(requete: Question, request: Request) -> Reponse:
     """Pose une question à l'assistant."""
-    resultat = request.app.state.assistant.repondre(requete.question)
+    try:
+        resultat = request.app.state.assistant.repondre(requete.question)
+    except ERREURS_FOURNISSEUR:
+        logger.exception("échec de l'appel au fournisseur de modèles")
+        raise HTTPException(
+            status_code=503,
+            detail="Le service de génération est momentanément indisponible, réessayez dans quelques instants.",
+        )
     logger.info(
         "question=%r uids=%s distances=%s jetons=%s durees_s=%s",
         resultat["question"], resultat["uids"], resultat["distances"],
