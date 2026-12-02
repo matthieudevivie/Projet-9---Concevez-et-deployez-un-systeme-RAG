@@ -2,16 +2,21 @@
 
 import json
 import logging
+import os
+import secrets
+
 from contextlib import asynccontextmanager
 from datetime import date
 
 import httpx
 import openai
-from fastapi import FastAPI, HTTPException, Request
+from dotenv import load_dotenv
+from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from openrouter.errors import NoResponseError, OpenRouterError
 from pydantic import BaseModel, ConfigDict, Field
 
-from puls_events_rag.chemins import INDEX
+from puls_events_rag.chemins import INDEX, RACINE
 from puls_events_rag.rag import creer_assistant
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s : %(message)s")
@@ -24,6 +29,7 @@ ERREURS_FOURNISSEUR = (openai.OpenAIError, OpenRouterError, NoResponseError, htt
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Au démarrage : charger l'index Faiss et créer l'assistant, une seule fois."""
+    load_dotenv(RACINE / ".env")
     if not (INDEX / "index.faiss").exists():
         raise RuntimeError(f"Index Faiss absent de {INDEX} : lancez d'abord scripts/construire_index.py")
     app.state.assistant = creer_assistant()
@@ -84,6 +90,19 @@ class Sante(BaseModel):
     vecteurs: int = Field(description="Nombre de vecteurs de l'index Faiss chargé en mémoire")
 
 
+lire_jeton = HTTPBearer(auto_error=False)  # lit « Authorization: Bearer … » ; None si l'en-tête manque
+
+
+def verifier_jeton(identifiants: HTTPAuthorizationCredentials | None = Depends(lire_jeton)) -> None:
+    """Laisse passer seulement les requêtes qui présentent le jeton REBUILD_TOKEN."""
+    attendu = os.getenv("REBUILD_TOKEN")
+    if not attendu:
+        raise HTTPException(status_code=503, detail="Reconstruction désactivée : REBUILD_TOKEN n'est pas configuré")
+    if identifiants is None or not secrets.compare_digest(identifiants.credentials, attendu):
+        raise HTTPException(status_code=401, detail="Jeton absent ou invalide",
+                            headers={"WWW-Authenticate": "Bearer"})
+
+
 @app.get("/health")
 def health(request: Request) -> Sante:
     """L'API répond-elle, et l'index Faiss est-il chargé et non vide ?"""
@@ -126,3 +145,9 @@ def metadata(request: Request) -> Metadonnees:
         modele_llm=assistant.generer.last.model_name,  # generer = PROMPT | llm : .last est le LLM
         date_reference=assistant.date_ref,
     )
+
+
+@app.post("/rebuild", status_code=202, dependencies=[Depends(verifier_jeton)])
+def rebuild(collecter: bool = False) -> dict:
+    """Reconstruit l'index Faiss ; avec collecter=true, refait d'abord la collecte OpenAgenda."""
+    return {"statut": "pas encore implémenté", "collecter": collecter}
