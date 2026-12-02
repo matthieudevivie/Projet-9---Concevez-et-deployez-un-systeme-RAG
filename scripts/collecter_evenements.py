@@ -1,15 +1,11 @@
 """Télécharge les événements OpenAgenda de Nantes, les nettoie et les enregistre dans data/."""
 
 import argparse
-import json
 from datetime import date
 from pathlib import Path
 
-import pandas as pd
-
-from puls_events_rag.chemins import COLLECTE, DONNEES, EVENEMENTS
-from puls_events_rag.nettoyage import nettoyer
-from puls_events_rag.openagenda import telecharger
+from puls_events_rag.chemins import COLLECTE, EVENEMENTS
+from puls_events_rag.pipeline import collecter
 
 
 def main() -> None:
@@ -20,20 +16,8 @@ def main() -> None:
                         help="réutiliser un téléchargement déjà fait au lieu d'appeler l'API")
     args = parser.parse_args()
 
-    DONNEES.mkdir(exist_ok=True)
-    if args.brut:
-        brut = json.loads(args.brut.read_text(encoding="utf-8"))
-    else:
-        brut = telecharger(args.date_ref)
-        chemin = DONNEES / f"brut_{args.date_ref.isoformat()}.json"
-        chemin.write_text(json.dumps(brut, ensure_ascii=False), encoding="utf-8")
-        print(f"instantané brut : {chemin}")
-
-    propres, bilan = nettoyer(pd.DataFrame(brut), args.date_ref)
-    propres.to_json(EVENEMENTS, orient="records", lines=True, force_ascii=False, date_format="iso")
-    collecte = {"date_ref": args.date_ref.isoformat(), "bilan": bilan}
-    COLLECTE.write_text(json.dumps(collecte, ensure_ascii=False, indent=2), encoding="utf-8")
-    for raison, nombre in bilan.items():
+    collecte = collecter(args.date_ref, args.brut)
+    for raison, nombre in collecte["bilan"].items():
         print(f"{raison:>28} : {nombre}")
     print(f"écrit : {EVENEMENTS} et {COLLECTE}")
 
