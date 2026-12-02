@@ -4,9 +4,9 @@ import json
 import logging
 import os
 import secrets
-
 from contextlib import asynccontextmanager
 from datetime import date
+from typing import Annotated
 
 import httpx
 import openai
@@ -93,7 +93,7 @@ class Sante(BaseModel):
 lire_jeton = HTTPBearer(auto_error=False)  # lit « Authorization: Bearer … » ; None si l'en-tête manque
 
 
-def verifier_jeton(identifiants: HTTPAuthorizationCredentials | None = Depends(lire_jeton)) -> None:
+def verifier_jeton(identifiants: Annotated[HTTPAuthorizationCredentials | None, Depends(lire_jeton)]) -> None:
     """Laisse passer seulement les requêtes qui présentent le jeton REBUILD_TOKEN."""
     attendu = os.getenv("REBUILD_TOKEN")
     if not attendu:
