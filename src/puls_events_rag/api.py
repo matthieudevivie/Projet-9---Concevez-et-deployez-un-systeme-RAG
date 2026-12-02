@@ -4,6 +4,8 @@ import json
 import logging
 import os
 import secrets
+import threading
+import time
 from contextlib import asynccontextmanager
 from datetime import date
 from typing import Annotated
@@ -11,7 +13,7 @@ from typing import Annotated
 import httpx
 import openai
 from dotenv import load_dotenv
-from fastapi import Depends, FastAPI, HTTPException, Request
+from fastapi import BackgroundTasks, Depends, FastAPI, HTTPException, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from openrouter.errors import NoResponseError, OpenRouterError
 from pydantic import BaseModel, ConfigDict, Field
@@ -21,6 +23,7 @@ from puls_events_rag.rag import creer_assistant
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s : %(message)s")
 logger = logging.getLogger(__name__)
+verrou_reconstruction = threading.Lock()  # une seule reconstruction à la fois
 
 # Les pannes des services dont on dépend (embeddings, LLM, réseau) : pas des bugs de notre code.
 ERREURS_FOURNISSEUR = (openai.OpenAIError, OpenRouterError, NoResponseError, httpx.HTTPError)
@@ -147,7 +150,22 @@ def metadata(request: Request) -> Metadonnees:
     )
 
 
+def reconstruire(collecter: bool) -> None:
+    """Tâche de fond : (re)collecte éventuelle, puis reconstruction de l'index. Libère le verrou à la fin."""
+    try:
+        logger.info("reconstruction lancée (collecter=%s)", collecter)
+        time.sleep(10)  # simulation : le vrai travail arrive à l'étape suivante
+        logger.info("reconstruction terminée")
+    except Exception:
+        logger.exception("échec de la reconstruction")
+    finally:
+        verrou_reconstruction.release()
+
+
 @app.post("/rebuild", status_code=202, dependencies=[Depends(verifier_jeton)])
-def rebuild(collecter: bool = False) -> dict:
-    """Reconstruit l'index Faiss ; avec collecter=true, refait d'abord la collecte OpenAgenda."""
-    return {"statut": "pas encore implémenté", "collecter": collecter}
+def rebuild(taches: BackgroundTasks, collecter: bool = False) -> dict:
+    """Lance la reconstruction de l'index Faiss en arrière-plan ; avec collecter=true, refait d'abord la collecte."""
+    if not verrou_reconstruction.acquire(blocking=False):
+        raise HTTPException(status_code=409, detail="Une reconstruction est déjà en cours")
+    taches.add_task(reconstruire, collecter)
+    return {"statut": "reconstruction lancée", "collecter": collecter}
