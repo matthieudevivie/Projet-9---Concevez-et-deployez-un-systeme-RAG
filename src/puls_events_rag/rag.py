@@ -44,7 +44,8 @@ def source(numero: int, doc: Document) -> dict:
     """Ce qu'on rend pour citer un événement : de quoi l'afficher et le retrouver."""
     m = doc.metadata
     return {"numero": numero, "uid": m["uid"], "titre": m["titre"], "lieu": m["lieu"],
-            "horaires": m["horaires"], "url": m["url"], "distance": round(m["distance"], 3)}
+        "horaires": m["horaires"], "debut": m["debut"], "fin": m["fin"], "url": m["url"],
+        "distance": round(m["distance"], 3)}
 
 
 class AssistantRAG:

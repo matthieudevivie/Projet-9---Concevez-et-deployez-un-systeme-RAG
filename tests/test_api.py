@@ -45,6 +45,8 @@ def test_ask_renvoie_seulement_question_reponse_sources(client):
     assert corps["question"] == "un concert de jazz"  # espaces retirés par Pydantic
     assert [s["numero"] for s in corps["sources"]] == [1]
     assert "distance" not in corps["sources"][0]
+    assert corps["sources"][0]["debut"] == "2026-11-22T19:30:00Z"  # date ISO, exploitable par le site
+    assert corps["sources"][0]["fin"] == "2026-11-22T22:00:00Z"
 
 
 @pytest.mark.parametrize("corps", [{"question": ""}, {"question": "   "}, {}, {"question": "a" * 501}])

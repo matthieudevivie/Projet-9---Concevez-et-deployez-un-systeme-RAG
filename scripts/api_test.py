@@ -45,7 +45,7 @@ def main() -> None:
                      lambda j: j["evenements"] > 0 and j["date_collecte"]),
             verifier("POST /ask : question valide → réponse avec sources",
                      client.post("/ask", json={"question": QUESTION_VALIDE}), 200,
-                     lambda j: j["reponse"] and j["sources"] and all(s["titre"] and s["url"] for s in j["sources"])),
+                     lambda j: j["reponse"] and j["sources"] and all(s["titre"] and s["url"] and s["debut"] and s["fin"] for s in j["sources"])),
             verifier("POST /ask : question sans réponse → aucune source",
                      client.post("/ask", json={"question": QUESTION_SANS_REPONSE}), 200,
                      lambda j: j["reponse"] and j["sources"] == []),

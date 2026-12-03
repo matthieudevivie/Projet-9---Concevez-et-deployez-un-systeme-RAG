@@ -6,7 +6,7 @@ import os
 import secrets
 import threading
 from contextlib import asynccontextmanager
-from datetime import date
+from datetime import date, datetime
 from typing import Annotated
 
 import httpx
@@ -62,7 +62,9 @@ class Source(BaseModel):
     uid: str
     titre: str
     lieu: str
-    horaires: str
+    horaires: str = Field(description="Les dates et heures en clair, pour l'affichage")
+    debut: datetime = Field(description="Début de la première date (ISO 8601, UTC)")
+    fin: datetime = Field(description="Fin de la dernière date (ISO 8601, UTC)")
     url: str = Field(description="La page de l'événement sur OpenAgenda")
 
 
