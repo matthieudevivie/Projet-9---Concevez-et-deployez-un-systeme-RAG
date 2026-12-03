@@ -1,6 +1,6 @@
 """Contrôles des fichiers produits par les scripts : les événements nettoyés, puis l'index.
 
-Ils vérifient les vraies données : sautés si les fichiers n'existent pas (en CI, par exemple).
+Ils vérifient les vraies données, versionnées avec le dépôt : sautés seulement si les fichiers manquent.
 """
 
 import json

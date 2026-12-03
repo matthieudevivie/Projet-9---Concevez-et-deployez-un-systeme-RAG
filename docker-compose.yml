@@ -1,0 +1,14 @@
+# Lancer l'API en une commande : docker compose up --build
+services:
+  api:
+    build: .
+    image: puls-events-rag
+    env_file: .env          # clé OpenRouter et REBUILD_TOKEN, lues au démarrage, jamais copiées dans l'image
+    ports:
+      - "8000:8000"
+    healthcheck:            # Docker interroge /health : le conteneur passe « healthy » quand l'index est chargé
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      retries: 3

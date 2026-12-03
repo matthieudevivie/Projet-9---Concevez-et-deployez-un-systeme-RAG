@@ -1,0 +1,11 @@
+# Liste blanche : tout est exclu, sauf ce que l'image doit contenir. La clé (.env) ne peut pas y entrer par erreur.
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!src/
+!data/index_faiss/
+!data/evenements_nantes.jsonl
+!data/collecte.json
+**/__pycache__
+**/.DS_Store
