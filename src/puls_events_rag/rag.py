@@ -53,6 +53,7 @@ class AssistantRAG:
     def __init__(self, index: FAISS, llm: BaseChatModel, date_ref: date | None = None, k: int = NB_EVENEMENTS):
         self.index = index
         self.k = k
+        self.modele_llm = getattr(llm, "model_name", type(llm).__name__)  # les faux modèles n'ont pas de nom
         self.date_ref = date_ref or date.today()
         self.generer = PROMPT | llm  # LCEL : le prompt rempli part au LLM, qui rend un AIMessage
 
