@@ -22,5 +22,9 @@ wheels/
 cours/
 instructions/
 
-# Données téléchargées : se régénèrent avec scripts/collecter_evenements.py
-data/
+# Données : seul ce dont l'API a besoin est versionné (index livré tel quel : démarrage immédiat, résultats reproductibles).
+# Le téléchargement brut se régénère avec scripts/collecter_evenements.py.
+data/*
+!data/index_faiss/
+!data/evenements_nantes.jsonl
+!data/collecte.json

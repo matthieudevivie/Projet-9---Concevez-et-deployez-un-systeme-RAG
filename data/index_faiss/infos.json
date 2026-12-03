@@ -1,0 +1,11 @@
+{
+  "construit_le": "2026-11-23T11:17:35",
+  "date_ref_collecte": "2026-11-20",
+  "modele": "mistralai/mistral-embed-2312",
+  "evenements": 9018,
+  "chunks": 11664,
+  "taille_chunk": 1000,
+  "chevauchement": 150,
+  "dimension": 1024,
+  "duree_s": 364.7
+}
