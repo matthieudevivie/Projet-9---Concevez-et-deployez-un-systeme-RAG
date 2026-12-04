@@ -8,6 +8,10 @@ Le système est exposé par une API REST (FastAPI) et tourne dans un conteneur D
 **Principe** : l'assistant ne répond qu'à partir des fiches d'événements qu'il a retrouvées,
 cite ses sources (lien vers la fiche OpenAgenda) et dit qu'il n'a pas trouvé plutôt que d'inventer.
 
+Le [rapport technique](docs/rapport-technique.md) explique les choix (données, découpage,
+modèles, prompt, index), détaille l'évaluation avec des exemples commentés, et liste les limites
+et les pistes d'amélioration.
+
 ## Démarrage rapide (Docker)
 
 Prérequis : Docker (Docker Desktop, ou Colima sur macOS) et une clé d'API
@@ -201,6 +205,7 @@ scripts/                        collecter_evenements, construire_index, demander
 tests/                          tests pytest (CI GitHub Actions : ruff + pytest à chaque PR)
 data/                           index Faiss, événements nettoyés et bilan de collecte (versionnés)
 evaluation/                     jeu de test annoté et résultats
+docs/                           rapport technique
 Dockerfile, docker-compose.yml  l'image de l'API et son lancement
 ```
 
